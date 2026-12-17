@@ -123,8 +123,8 @@ async function sqlInsert(data) {
     const conn = await pool.getConnection();
     try {
         const [result] = await conn.query(
-            `INSERT INTO users (name, email, password, image, phone, address, gender, dob, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO users (name, email, password, image, phone, address, gender, dob, hasCompletedOnboarding, healthProfile, familyMembers, subscription, emergencyCard, vitalsLog, vaccineSchedules, scannedMedicines, aiChatHistory, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 data.name,
                 data.email,
@@ -134,6 +134,15 @@ async function sqlInsert(data) {
                 JSON.stringify(data.address || { line1: '', line2: '' }),
                 data.gender  || 'Not Selected',
                 data.dob     || 'Not Selected',
+                data.hasCompletedOnboarding ? 1 : 0,
+                JSON.stringify(data.healthProfile || {}),
+                JSON.stringify(data.familyMembers || []),
+                JSON.stringify(data.subscription || {}),
+                JSON.stringify(data.emergencyCard || {}),
+                JSON.stringify(data.vitalsLog || []),
+                JSON.stringify(data.vaccineSchedules || []),
+                JSON.stringify(data.scannedMedicines || []),
+                JSON.stringify(data.aiChatHistory || []),
                 Date.now()
             ]
         );
@@ -144,15 +153,30 @@ async function sqlInsert(data) {
 async function sqlUpdate(id, updates) {
     const conn = await pool.getConnection();
     try {
-        const colMap = { name:'name', email:'email', password:'password',
-                         image:'image', phone:'phone', address:'address',
-                         gender:'gender', dob:'dob' };
+        const colMap = {
+            name:'name', email:'email', password:'password',
+            image:'image', phone:'phone', address:'address',
+            gender:'gender', dob:'dob',
+            hasCompletedOnboarding:'hasCompletedOnboarding',
+            healthProfile:'healthProfile',
+            familyMembers:'familyMembers',
+            subscription:'subscription',
+            emergencyCard:'emergencyCard',
+            vitalsLog:'vitalsLog',
+            vaccineSchedules:'vaccineSchedules',
+            scannedMedicines:'scannedMedicines',
+            aiChatHistory:'aiChatHistory'
+        };
         const fields = [];
         const vals = [];
         for (const [key, val] of Object.entries(updates)) {
             if (colMap[key] !== undefined) {
                 fields.push(`${colMap[key]} = ?`);
-                vals.push(typeof val === 'object' ? JSON.stringify(val) : val);
+                if (key === 'hasCompletedOnboarding') {
+                    vals.push(val ? 1 : 0);
+                } else {
+                    vals.push(typeof val === 'object' ? JSON.stringify(val) : val);
+                }
             }
         }
         if (!fields.length) return;

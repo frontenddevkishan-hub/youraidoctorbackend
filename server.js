@@ -1,7 +1,7 @@
 import express from "express"
 import cors from 'cors'
 import 'dotenv/config'
-import { connectDB } from "./config/database.js"
+import { connectDB, checkDatabaseHealth } from "./config/database.js"
 import connectCloudinary from "./config/cloudinary.js"
 import userRouter from "./routes/userRoute.js"
 import doctorRouter from "./routes/doctorRoute.js"
@@ -28,8 +28,8 @@ import { getScanHealth, handleScanCompat } from "./controllers/scannerController
 const app = express()
 const port = process.env.PORT || 4000
 
-// Connect to database
-connectDB()
+// Connect to database (auto-migrates & seeds when AUTO_MIGRATE_AND_SEED=true)
+await connectDB()
 connectCloudinary()
 
 // Security & Parsing Middlewares
@@ -57,6 +57,7 @@ app.use(cors({
       'https://youraidoctor-bk7o.vercel.app',
       'https://adminprescriptodr.vercel.app',
       'https://prescriptoapp-wheat.vercel.app',
+      'https://ai-doctor.cloud.run',
       ...extraOrigins,
     ];
     if (
@@ -64,6 +65,7 @@ app.use(cors({
       allowed.includes(origin) ||
       origin.endsWith('.vercel.app') ||
       origin.endsWith('.run.app') ||
+      origin.endsWith('.cloud.run') ||
       origin.endsWith('.appspot.com')
     ) {
       callback(null, true);
@@ -113,6 +115,15 @@ app.delete("/api/health-data", authUser, deleteHealthData);
 
 app.get("/api/nearby", getNearbyCompat);
 app.post("/api/nearby", getNearbyCompat);
+
+app.get("/api/db-health", async (req, res) => {
+  const db = await checkDatabaseHealth();
+  res.status(db.sqlConnected ? 200 : 503).json({
+    success: db.sqlConnected,
+    timestamp: new Date().toISOString(),
+    ...db,
+  });
+});
 
 app.get("/api/scan", getScanHealth);
 app.post("/api/scan", upload.single('image'), handleScanCompat);

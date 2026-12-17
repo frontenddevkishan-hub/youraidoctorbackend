@@ -9,20 +9,33 @@ import { recordFeedback, getFeedbackSummary } from '../services/ai/FeedbackEngin
 import { observability } from '../services/ai/Observability.js';
 import mapRouter from './mapRoute.js';
 import authUser from '../middleware/authUser.js';
+import { checkDatabaseHealth } from '../config/database.js';
 
 const v1Router = express.Router();
 
 v1Router.use('/map', mapRouter);
 
 // 1. Health Status Endpoint
-v1Router.get('/health', (req, res) => {
+v1Router.get('/health', async (req, res) => {
     const metrics = observability.getMetricsSnapshot();
+    const db = await checkDatabaseHealth();
     res.json({
         success: true,
         version: '1.0.0',
         environment: process.env.NODE_ENV || 'development',
         timestamp: new Date().toISOString(),
+        database: db,
         health: metrics
+    });
+});
+
+// 1b. Dedicated SQL Connection Check Endpoint
+v1Router.get('/db-health', async (req, res) => {
+    const db = await checkDatabaseHealth();
+    res.status(db.sqlConnected ? 200 : 503).json({
+        success: db.sqlConnected,
+        timestamp: new Date().toISOString(),
+        ...db
     });
 });
 
