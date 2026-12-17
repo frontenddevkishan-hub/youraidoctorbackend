@@ -1,0 +1,117 @@
+[
+  {
+    "_id": "1",
+    "userId": "test_user_regression",
+    "symptoms": [
+      "ear pain"
+    ],
+    "severity": "medium",
+    "affectedArea": "ears",
+    "candidates": [
+      {
+        "condition": "Hearing loss",
+        "category": "Ears, nose and throat",
+        "score": 0.6166666666666667,
+        "matchedSymptomCount": 1,
+        "totalSymptoms": 3,
+        "severityLevel": "low",
+        "specialistType": "ENT Specialist",
+        "affectedAreas": [
+          "ears"
+        ],
+        "symptoms": [
+          "difficulty hearing other people clearly and misunderstanding what they say",
+          "asking people to repeat themselves",
+          "listening to music or watching television with the volume turned up higher than other people require"
+        ],
+        "selfCareAdvice": "",
+        "qaSnippets": []
+      },
+      {
+        "condition": "Meniere's disease",
+        "category": "Ears, nose and throat",
+        "score": 0.5925,
+        "matchedSymptomCount": 1,
+        "totalSymptoms": 4,
+        "severityLevel": "low",
+        "specialistType": "ENT Specialist",
+        "affectedAreas": [
+          "ear"
+        ],
+        "symptoms": [
+          "vertigo – the sensation that you, or the environment around you, is moving or spinning",
+          "tinnitus – hearing sounds from inside your body, rather than from an outside source",
+          "hearing loss, with a particular difficulty hearing deep or low sounds",
+          "a sense of pressure or fullness deep inside the ear"
+        ],
+        "selfCareAdvice": "",
+        "qaSnippets": []
+      },
+      {
+        "condition": "Otitis externa",
+        "category": "Ears, nose and throat",
+        "score": 0.5925,
+        "matchedSymptomCount": 1,
+        "totalSymptoms": 4,
+        "severityLevel": "low",
+        "specialistType": "ENT Specialist",
+        "affectedAreas": [
+          "ear"
+        ],
+        "symptoms": [
+          "ear pain, which can be severe",
+          "itchiness in the ear canal",
+          "a discharge of liquid or pus from the ear",
+          "some degree of temporary hearing loss"
+        ],
+        "selfCareAdvice": "",
+        "qaSnippets": []
+      }
+    ],
+    "userConfirmed": "confirmed",
+    "date": 1786275589882
+  },
+  {
+    "_id": "2",
+    "userId": "guest_verify",
+    "symptoms": [
+      "throbbing headache"
+    ],
+    "severity": "7/10",
+    "affectedArea": "right side of head",
+    "candidates": [
+      "Migraine",
+      "Tension Headache"
+    ],
+    "date": 1797518169291
+  },
+  {
+    "_id": "3",
+    "userId": "36",
+    "symptoms": [
+      "headache"
+    ],
+    "severity": "8",
+    "affectedArea": "head",
+    "candidates": [
+      "Meningeal irritation",
+      "Severe headache with neck stiffness"
+    ],
+    "date": 1797518912392
+  },
+  {
+    "_id": "4",
+    "userId": "36",
+    "symptoms": [
+      "headache, cough"
+    ],
+    "severity": "8",
+    "affectedArea": "head, chest",
+    "candidates": [
+      "Viral respiratory infection",
+      "Sinus congestion",
+      "Tension headache"
+    ],
+    "date": 1797518999326
+  }
+]
