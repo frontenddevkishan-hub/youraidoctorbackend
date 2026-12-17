@@ -433,19 +433,36 @@ const connectDB = async () => {
 
     if (usePostgres) {
         try {
-            const pgConfig = databaseUrl
-                ? { connectionString: databaseUrl }
+            const disableSsl =
+                process.env.PGSSLMODE === 'disable' ||
+                process.env.DB_SSL === 'false' ||
+                Boolean(socketPath);
+            const sslOption = disableSsl ? false : { rejectUnauthorized: false };
+            const basePgConfig = databaseUrl
+                ? { connectionString: databaseUrl, ssl: sslOption }
                 : {
                     host: socketPath || host,
                     port,
                     user: process.env.MYSQL_USER || process.env.DB_USER || process.env.PGUSER || 'postgres',
                     password: process.env.MYSQL_PASSWORD || process.env.DB_PASSWORD || process.env.PGPASSWORD || '',
                     database: process.env.MYSQL_DATABASE || process.env.DB_NAME || process.env.PGDATABASE || 'youraidoctor',
+                    ssl: sslOption,
                     connectionTimeoutMillis: 6000,
                 };
 
-            const pgPool = new PgPool(pgConfig);
-            const client = await pgPool.connect();
+            let pgPool = new PgPool(basePgConfig);
+            let client;
+            try {
+                client = await pgPool.connect();
+            } catch (sslErr) {
+                if (!disableSsl && /does not support SSL/i.test(sslErr.message || '')) {
+                    await pgPool.end().catch(() => {});
+                    pgPool = new PgPool({ ...basePgConfig, ssl: false });
+                    client = await pgPool.connect();
+                } else {
+                    throw sslErr;
+                }
+            }
             client.release();
 
             console.log('✅ PostgreSQL Connected Successfully');
